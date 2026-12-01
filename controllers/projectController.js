@@ -107,6 +107,22 @@ const totalCommissions =
        (sum,c)=>sum + c.amount,
        0
     );
+        // Most recently sold apartment in this project (for the dashboard)
+        const soldApts = apartments.filter((a) => a.isSold);
+        const lastSold = soldApts.sort(
+          (x, y) =>
+            new Date(y.soldDate || y.updatedAt || 0) -
+            new Date(x.soldDate || x.updatedAt || 0)
+        )[0];
+        const lastSoldApartment = lastSold
+          ? {
+              _id: lastSold._id,
+              apartmentId: lastSold.apartmentId,
+              soldPrice: lastSold.soldPrice || lastSold.price || 0,
+              soldDate: lastSold.soldDate || lastSold.updatedAt,
+              clientName: lastSold.client?.name || "",
+            }
+          : null;
         const estimatedProfitPercent = estimatedSales > 0
           ? ((estimatedProfit / estimatedSales) * 100).toFixed(2)
           : 0;
@@ -150,7 +166,8 @@ const totalCommissions =
           fullyPaidCount,
           fullyPaidApartments: fullyPaidCount,
           totalExpenses,
-          totalCommissions
+          totalCommissions,
+          lastSoldApartment
         };
       })
     );
