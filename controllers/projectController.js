@@ -149,7 +149,8 @@ const totalCommissions =
           availableApartments: availableCount,
           fullyPaidCount,
           fullyPaidApartments: fullyPaidCount,
-          totalExpenses
+          totalExpenses,
+          totalCommissions
         };
       })
     );
