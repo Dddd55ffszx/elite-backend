@@ -15,6 +15,21 @@ const {
   deleteBalanceHistoryForProject,
 } = require("../utils/balanceHelper");
 const { logActivity } = require("../utils/activityLogger");
+
+// Money still to be collected on sold apartments (unpaid installments / unpaid
+// cash instalments). Same definition as "Unpaid Installments" on the Analysis page.
+// A plain cash sale with no payment schedule is paid in full => 0 remaining.
+const calcRemainingPayments = (apartments) =>
+  apartments.reduce((total, apt) => {
+    if (!apt.isSold) return total;
+    return (
+      total +
+      (apt.payments || []).reduce(
+        (sum, p) => (p.isPaid === true ? sum : sum + (Number(p.amount) || 0)),
+        0
+      )
+    );
+  }, 0);
 // ================= CREATE PROJECT =================
 router.post("/", auth, validate(projectSchema), async (req, res) => {
   try {
@@ -167,6 +182,7 @@ const totalCommissions =
           fullyPaidApartments: fullyPaidCount,
           totalExpenses,
           totalCommissions,
+          remainingPayments: calcRemainingPayments(apartments),
           lastSoldApartment
         };
       })
@@ -280,7 +296,8 @@ router.get("/:id", auth, async (req, res) => {
       availableApartments: availableCount,
       fullyPaidCount,
       fullyPaidApartments: fullyPaidCount,
-      totalExpenses
+      totalExpenses,
+      remainingPayments: calcRemainingPayments(apartments)
     };
 
     res.json(projectData);
